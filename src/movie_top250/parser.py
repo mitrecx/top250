@@ -139,13 +139,17 @@ class DoubanParser:
             rating = float(rating_elem.text.strip()) if rating_elem else 0.0
             
             # 提取评价人数
-            # CSS选择器: div.star span:last-child
-            votes_elem = item.select_one("div.star span:last-child")
-            votes = extract_numbers(votes_elem.text) if votes_elem else 0
+            # 评价人数在包含"人评价"文本的span中
+            votes = 0
+            for span in item.find_all("span"):
+                text = span.get_text(strip=True)
+                if "人评价" in text:
+                    votes = extract_numbers(text)
+                    break
             
             # 提取简要介绍
-            # CSS选择器: div.bd p.quote span.inq
-            quote_elem = item.select_one("div.bd p.quote span.inq")
+            # CSS选择器: p.quote span
+            quote_elem = item.select_one("p.quote span")
             quote = clean_text(quote_elem.text) if quote_elem else None
             
             # 创建Movie对象
